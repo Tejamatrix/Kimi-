@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KIMI HUD</title>
+    <script src="qrc:///qtwebchannel/qwebchannel.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Share+Tech+Mono&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: transparent;
+            color: #ff5500;
+            font-family: 'Share Tech Mono', monospace;
+            overflow: hidden;
+            height: 100vh;
+            width: 100vw;
+            user-select: none;
+        }
+
+        .hud-container {
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at center, rgba(27, 10, 0, 0.95) 0%, rgba(0, 0, 0, 0.98) 90%);
+            border: 4px solid #441100;
+            position: relative;
+            border-radius: 15px;
+        }
+
+        .panel {
+            background: rgba(255, 68, 0, 0.05);
+            border: 1px solid rgba(255, 68, 0, 0.2);
+            padding: 20px;
+            border-radius: 12px;
+            backdrop-filter: blur(8px);
+            position: absolute;
+        }
+
+        .left-panel {
+            top: 40px;
+            left: 40px;
+            width: 320px;
+        }
+
+        .right-panel {
+            top: 40px;
+            right: 40px;
+            width: 320px;
+            text-align: right;
+        }
+
+        .header {
+            font-family: 'Orbitron';
+            font-size: 14px;
+            font-weight: bold;
+            letter-spacing: 2px;
+            margin-bottom: 20px;
+            text-shadow: 0 0 10px #ff4400;
+        }
+
+        .stat-row {
+            margin-bottom: 20px;
+        }
+
+        .stat-label {
+            font-size: 11px;
+            opacity: 0.7;
+            margin-bottom: 6px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .bar-bg {
+            height: 10px;
+            background: #221100;
+            border-radius: 5px;
+            overflow: hidden;
+        }
+
+        .bar-fill {
+            height: 100%;
+            background: #ff4400;
+            width: 0%;
+            transition: width 0.4s ease-out;
+            box-shadow: 0 0 12px #ff4400;
+        }
+
+        .center-rings {
+            position: absolute;
+            top: 45%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 480px;
+            height: 480px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .ring {
+            position: absolute;
+            border: 1px solid rgba(255, 68, 0, 0.25);
+            border-radius: 50%;
+        }
+
+        .ring-1 {
+            width: 160px;
+            height: 160px;
+            border-style: dashed;
+            animation: rotate 15s linear infinite;
+        }
+
+        .ring-2 {
+            width: 280px;
+            height: 280px;
+            border-style: solid;
+            animation: rotate 25s linear reverse infinite;
+        }
+
+        .ring-3 {
+            width: 400px;
+            height: 400px;
+            border-style: dotted;
+            animation: rotate 40s linear infinite;
+        }
+
+        .logo {
+            font-family: 'Orbitron';
+            font-size: 100px;
+            color: #fff;
+            text-shadow: 0 0 30px #ff4400;
+            font-weight: bold;
+            z-index: 10;
+            animation: pulse-glow 3s infinite;
+            cursor: move;
+        }
+
+        @keyframes pulse-glow {
+
+            0%,
+            100% {
+                text-shadow: 0 0 10px #ff4400;
+                transform: scale(1);
+            }
+
+            50% {
+                text-shadow: 0 0 50px #ff4400;
+                transform: scale(1.05);
+            }
+        }
+
+        .message-area {
+            position: absolute;
+            bottom: 220px;
+            width: 100%;
+            text-align: center;
+            padding: 0 150px;
+            font-size: 26px;
+            font-style: italic;
+            text-shadow: 0 0 20px #ff4400;
+            line-height: 1.5;
+            color: #fff;
+        }
+
+        .waveform {
+            position: absolute;
+            bottom: 80px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 850px;
+            height: 140px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+        }
+
+        .wave-bar {
+            width: 8px;
+            height: 10px;
+            background: #ff4400;
+            border-radius: 4px;
+            box-shadow: 0 0 10px #ff4400;
+            transition: height 0.08s ease;
+        }
+
+        .time-display {
+            font-size: 38px;
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #fff;
+            text-shadow: 0 0 15px #ff4400;
+        }
+
+        .date-display {
+            font-size: 14px;
+            opacity: 0.8;
+            letter-spacing: 2px;
+        }
+
+        @keyframes rotate {
+            from {
+                transform: rotate(0deg);
+            }
+
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .mic-btn {
+            position: absolute;
+            bottom: 35px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 60px;
+            background: #ff4400;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 25px #ff4400;
+            cursor: pointer;
+            transition: 0.2s;
+            z-index: 100;
+        }
+
+        .mic-btn:hover {
+            background: #ff7744;
+            transform: translateX(-50%) scale(1.15);
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            font-family: sans-serif;
+            color: rgba(255, 255, 255, 0.3);
+            font-size: 24px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="hud-container">
+        <div class="close-btn" onclick="backend.close_app()">×</div>
+
+        <!-- Left Panel -->
+        <div class="panel left-panel">
+            <div class="header">NEURAL CORE LINK</div>
+            <div class="stat-row">
+                <div class="stat-label"><span>CPU CORE</span><span id="cpu-val">0.00%</span></div>
+                <div class="bar-bg">
+                    <div id="cpu-bar" class="bar-fill"></div>
+                </div>
+            </div>
+            <div class="stat-row">
+                <div class="stat-label"><span>SYNAPTIC RAM</span><span id="ram-val">0.0 GB</span></div>
+                <div class="bar-bg">
+                    <div id="ram-bar" class="bar-fill"></div>
+                </div>
+            </div>
+            <div class="stat-row">
+                <div class="stat-label"><span>FILE SYSTEM</span><span id="disk-val">0%</span></div>
+                <div class="bar-bg">
+                    <div id="disk-bar" class="bar-fill"></div>
+                </div>
+            </div>
+            <div style="font-size: 11px; opacity: 0.8; margin-top: 30px; line-height: 1.8;">
+                <div id="ip-addr">IP_DNS: 0.0.0.0</div>
+                <div>SIGNAL: SECURE_ALPHA</div>
+                <div>NODE: HYDERABAD_HQ</div>
+            </div>
+        </div>
+
+        <!-- Right Panel -->
+        <div class="panel right-panel">
+            <div class="header">TEMPORAL OPS</div>
+            <div class="time-display" id="time-txt">00:00:00</div>
+            <div class="date-display" id="date-txt">DATE_STREAM</div>
+
+            <div class="header" style="margin-top: 60px;">UPLINK/DOWNLINK</div>
+            <div style="font-size: 13px; line-height: 1.8;">
+                DOWNLINK: <span id="down-speed" style="color: #ffaa00;">0.0 Mbps</span><br>
+                UPLINK: <span id="up-speed" style="color: #ffaa00;">0.0 Mbps</span>
+            </div>
+            <div style="font-size: 9px; opacity: 0.4; margin-top: 20px; font-style: italic;">KIMI_OS_V2_NATIVE</div>
+        </div>
+
+        <!-- Center -->
+        <div class="center-rings">
+            <div class="ring ring-1"></div>
+            <div class="ring ring-2"></div>
+            <div class="ring ring-3"></div>
+            <div class="logo">K</div>
+        </div>
+
+        <!-- MessageArea -->
+        <div class="message-area" id="msg-txt">Establishing Quantum Link...</div>
+
+        <!-- Waveform -->
+        <div class="waveform" id="waveform"></div>
+
+        <!-- Mic Button -->
+        <div class="mic-btn" onclick="triggerMic()">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="white">
+                <path d="M12,14c1.66,0,3-1.34,3-3V5c0-1.66-1.34-3-3-3S9,3.34,9,5v6C9,12.66,10.34,14,12,14z" />
+                <path
+                    d="M17,11c0,2.76-2.24,5-5,5s-5-2.24-5-5H5c0,3.53,2.61,6.43,6,6.92V21h2v-3.08c3.39-0.49,6-3.39,6-6.92H17z" />
+            </svg>
+        </div>
+    </div>
+
+    <script>
+        const waveContainer = document.getElementById('waveform');
+        const bars = [];
+        for (let i = 0; i < 60; i++) {
+            const b = document.createElement('div');
+            b.className = 'wave-bar';
+            waveContainer.appendChild(b);
+            bars.push(b);
+        }
+
+        let currentMic = 0;
+        let backend = null;
+
+        document.addEventListener("DOMContentLoaded", function () {
+            new QWebChannel(qt.webChannelTransport, function (channel) {
+                backend = channel.objects.backend;
+                backend.data_updated.connect(function (jsonStr) {
+                    const data = JSON.parse(jsonStr);
+                    updateUI(data);
+                });
+            });
+        });
+
+        function updateUI(data) {
+            document.getElementById('cpu-bar').style.width = data.cpu + '%';
+            document.getElementById('cpu-val').innerText = data.cpu + '%';
+
+            const ramParts = data.ram.split('/');
+            if (ramParts.length > 1) {
+                const used = parseFloat(ramParts[0]);
+                const total = parseFloat(ramParts[1]);
+                document.getElementById('ram-bar').style.width = (used / total * 100) + '%';
+                document.getElementById('ram-val').innerText = data.ram;
+            }
+
+            document.getElementById('disk-bar').style.width = data.disk;
+            document.getElementById('disk-val').innerText = data.disk;
+
+            document.getElementById('time-txt').innerText = data.time;
+            document.getElementById('date-txt').innerText = data.date;
+            document.getElementById('ip-addr').innerText = 'IP_DNS: ' + data.ip;
+            document.getElementById('down-speed').innerText = data.down + ' Mbps';
+            document.getElementById('up-speed').innerText = data.up + ' Mbps';
+            document.getElementById('msg-txt').innerText = data.msg;
+            currentMic = data.mic;
+        }
+
+        function animate() {
+            bars.forEach((b, i) => {
+                const phase = Date.now() / 150;
+                const distFromCenter = Math.abs(i - 30);
+                const weight = Math.max(0, 1 - distFromCenter / 30);
+                const multiplier = weight * (0.6 + Math.sin(i / 2 + phase) * 0.4);
+                const h = 10 + (currentMic * multiplier * 180);
+                b.style.height = Math.min(135, h) + 'px';
+            });
+            requestAnimationFrame(animate);
+        }
+        animate();
+
+        function triggerMic() {
+            if (backend) { backend.trigger_mic(); }
+        }
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,14 @@
+nicegui
+openai
+python-dotenv
+httpx
+SpeechRecognition
+PyAudio
+edge-tts
+psutil
+pywebview
+pygame
+numpy
+PySide6
+google-generativeai
+elevenlabs

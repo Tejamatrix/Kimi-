@@ -1,0 +1,14 @@
+.env
+__pycache__/
+*.log
+kimi_debug.log
+app_error.log
+models_log.txt
+.venv/
+.idea/
+.vscode/
+*.pyc
+*.pyo
+*.pyd
+.db
+.sqlite
